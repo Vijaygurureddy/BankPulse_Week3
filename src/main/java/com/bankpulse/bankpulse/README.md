@@ -1,30 +1,38 @@
 # BankPulse – Banking REST API
 
-A backend banking application built using Java and Spring Boot. BankPulse provides REST APIs to manage bank accounts, perform deposits and withdrawals, and maintain transaction history using an H2 database.
+A backend banking application built using Java and Spring Boot. BankPulse provides REST APIs to manage bank accounts, perform deposits and withdrawals, maintain transaction history, and handle validation and errors using an H2 database.
 
 ## Features
 
 - Create bank accounts
 - View all accounts
 - Retrieve account details by ID
+- Retrieve account balance
 - Deposit money
 - Withdraw money
 - View transaction history
 - Update account holder name
 - Delete accounts
 - Input validation
-- Error handling for invalid transactions and nonexistent accounts
+- Custom exception handling
+- Centralized error handling
+- Unit testing using JUnit and Mockito
+- OpenAPI documentation
 - H2 database integration
 
 ## Technologies Used
 
 - Java 21
 - Spring Boot
-- Spring Web
+- Spring Web MVC
 - Spring Data JPA
 - H2 Database
 - Maven
 - REST API
+- JUnit 5
+- Mockito
+- Bean Validation
+- SpringDoc OpenAPI
 - VS Code
 
 ## API Endpoints
@@ -34,6 +42,7 @@ A backend banking application built using Java and Spring Boot. BankPulse provid
 | GET | `/accounts` | Get all accounts |
 | POST | `/accounts` | Create an account |
 | GET | `/accounts/{id}` | Get account by ID |
+| GET | `/accounts/{id}/balance` | Get account balance |
 | PUT | `/accounts/{id}?name=NewName` | Update account holder name |
 | DELETE | `/accounts/{id}` | Delete an account |
 | POST | `/accounts/{id}/deposit` | Deposit money |
@@ -44,6 +53,8 @@ A backend banking application built using Java and Spring Boot. BankPulse provid
 
 ### Create Account
 
+**POST `/accounts`**
+
 ```json
 {
   "holderName": "Vijay",
@@ -53,6 +64,8 @@ A backend banking application built using Java and Spring Boot. BankPulse provid
 
 ### Deposit
 
+**POST `/accounts/1/deposit`**
+
 ```json
 {
   "amount": 500
@@ -61,22 +74,41 @@ A backend banking application built using Java and Spring Boot. BankPulse provid
 
 ### Withdraw
 
+**POST `/accounts/1/withdraw`**
+
 ```json
 {
   "amount": 200
 }
 ```
 
+### Get Account Balance
+
+**GET `/accounts/1/balance`**
+
+Returns the account balance for the specified account.
+
 ## Validation
 
 - Account holder name cannot be empty.
 - Account holder name cannot exceed 50 characters.
 - Account balance cannot be negative when creating an account.
-- Deposit amount must be greater than zero.
-- Withdrawal amount must be greater than zero.
+- Deposit amount is required and must be greater than zero.
+- Withdrawal amount is required and must be greater than zero.
 - Withdrawals cannot exceed the available balance.
-- Invalid requests return HTTP 400.
-- Missing accounts return HTTP 404.
+- Invalid requests return HTTP 400 Bad Request.
+- Missing accounts return HTTP 404 Not Found.
+- Unexpected errors return HTTP 500 Internal Server Error.
+
+## Exception Handling
+
+BankPulse uses custom exceptions and a centralized global exception handler.
+
+- `AccountNotFoundException`
+- `InsufficientFundsException`
+- `GlobalExceptionHandler`
+
+Error responses are returned in JSON format with a status code and message.
 
 ## Database
 
@@ -86,30 +118,60 @@ H2 Console:
 
 `http://localhost:8081/h2-console`
 
+## API Documentation
+
+OpenAPI documentation is generated using SpringDoc.
+
+OpenAPI specification:
+
+`http://localhost:8081/v3/api-docs`
+
+Swagger UI:
+
+`http://localhost:8081/swagger-ui.html`
+
 ## Testing
 
-Tested using PowerShell HTTP requests and the H2 Console.
+Unit tests are implemented using JUnit 5 and Mockito.
 
-- Account creation
-- Deposits
-- Withdrawals
-- Balance updates
-- Transaction recording
-- Invalid deposit rejection
-- Insufficient balance rejection
-- Nonexistent account handling
+### AccountService tests
+
+- Deposit increases the account balance.
+- Withdrawal decreases the account balance.
+- Withdrawal throws an exception when funds are insufficient.
+- Deposit throws an exception when the account does not exist.
+
+### Test Results
+
+- Total tests: 5
+- Failures: 0
+- Errors: 0
+- Skipped: 0
+
+Run tests using:
+
+```powershell
+.\mvnw.cmd test
+```
 
 ## Running the Project
 
 1. Clone the repository.
-2. Open the project folder.
-3. Run the Spring Boot application.
-4. Access the API at `http://localhost:8081/accounts`.
+2. Open the project folder in VS Code.
+3. Run the application:
 
----
+```powershell
+.\mvnw.cmd spring-boot:run
+```
 
-**Project:** BankPulse
+4. Access the API:
+
+`http://localhost:8081/accounts`
+
+## Project
+
+**Project:** BankPulse – Banking REST API
 
 **Developer:** Vijay
 
-**Learning focus:** Java backend development, REST APIs, Spring Boot, database integration, and exception handling.
+**Learning Focus:** Java backend development, REST APIs, Spring Boot, database integration, validation, exception handling, unit testing, and API documentation.
